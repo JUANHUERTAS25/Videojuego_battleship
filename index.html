@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BATTLESHIP — 8-BIT</title>
+<link rel="stylesheet" href="battle.css" type="text/css" />
+</head>
+<body>
+
+<!-- MENU -->
+<div id="menu-screen">
+  <canvas id="ocean-canvas"></canvas>
+  <div class="menu-content">
+    <div class="menu-title-panel">
+      <div style="display:flex;justify-content:center;margin-bottom:14px">
+        <canvas id="ship-canvas" width="78" height="36" style="image-rendering:pixelated"></canvas>
+      </div>
+      <div class="menu-title">BATTLESHIP</div>
+      <div class="menu-tagline">8-BIT NAVAL WARFARE</div>
+      <div class="menu-divider"></div>
+      <div class="menu-press">SELECCIONA UNA OPCIÓN</div>
+    </div>
+
+    <div class="menu-buttons">
+      <button class="menu-btn btn-green" onclick="startGameCpu()">
+        <div class="menu-btn-inner">
+          <div style="font-size:22px;line-height:1">🚢</div>
+          <div class="menu-btn-label">INICIAR<br>JUEGO</div>
+          <div class="menu-btn-sub">1 JUGADOR VS CPU</div>
+        </div>
+      </button>
+
+      <button class="menu-btn btn-blue" onclick="startGameLocal()">
+        <div class="menu-btn-inner">
+          <div style="font-size:22px;line-height:1">⚔️</div>
+          <div class="menu-btn-label">1 VS 1<br>LOCAL</div>
+          <div class="menu-btn-sub">DOS JUGADORES</div>
+        </div>
+      </button>
+
+      <button class="menu-btn btn-yellow" onclick="openControls()">
+        <div class="menu-btn-inner">
+          <div style="font-size:22px;line-height:1">📋</div>
+          <div class="menu-btn-label">CONTROLES</div>
+          <div class="menu-btn-sub">VER REGLAS Y TECLAS</div>
+        </div>
+      </button>
+    </div>
+  </div>
+  <div class="menu-footer">v1.0 · 8-BIT STUDIOS · 2025</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="title">[ BATTLESHIP ]</div>
+  <div class="title-decor">
+    <div class="line"></div>
+    <span>⚓</span>
+    <div class="line"></div>
+  </div>
+  <div class="subtitle">8-BIT NAVAL WARFARE</div>
+</header>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <div class="dot" id="status-dot"></div>
+  <div id="status-text">Iniciando sistema...</div>
+  <div class="turn-badge" id="turn-badge">TURNO 0</div>
+</div>
+
+<!-- PLACING PHASE -->
+<div id="place-phase" style="display:none">
+  <div class="board-panel" style="max-width:860px;width:100%">
+    <div class="board-title player"><div class="dot-indicator"></div> COLOCACIÓN DE FLOTA</div>
+    <div id="place-grid-wrap"></div>
+  </div>
+  <div class="place-controls">
+    <div class="place-info">
+      <div class="ship-to-place" id="placing-ship-name">PORTAVIONES (5)</div>
+      <div class="place-hint" id="placing-hint">Haz clic para colocar · Mueve el mouse para previsualizar</div>
+    </div>
+    <button class="orientation-btn" onclick="toggleOrientation()">↕ ROTAR</button>
+    <button class="px-btn yellow" onclick="autoPlace()">AUTO-COLOCAR</button>
+    <button class="px-btn" onclick="goToMenu()">◀ MENÚ</button>
+  </div>
+</div>
+
+<!-- GAME VIEW -->
+<div id="game" style="display:none">
+  <!-- BOARDS -->
+  <div id="boards-row">
+    <div class="board-panel">
+      <div class="board-title player"><div class="dot-indicator"></div> <span id="player-board-title">TU FLOTA</span></div>
+      <div id="player-grid-wrap"></div>
+    </div>
+    <div class="board-panel">
+      <div class="board-title enemy"><div class="dot-indicator"></div> <span id="enemy-board-title">FLOTA ENEMIGA</span></div>
+      <div id="enemy-grid-wrap"></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="progress-section">
+    <div class="progress-side">
+      <div class="progress-label" id="prog-player-label">▶ TU FLOTA</div>
+      <div class="progress-track"><div class="progress-fill player" id="prog-player" style="width:100%"></div></div>
+      <div class="progress-text" id="prog-player-text">4/4 barcos</div>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="progress-side">
+      <div class="progress-label enemy" id="prog-enemy-label">◀ FLOTA ENEMIGA</div>
+      <div class="progress-track"><div class="progress-fill enemy" id="prog-enemy" style="width:100%"></div></div>
+      <div class="progress-text" id="prog-enemy-text">4/4 barcos</div>
+    </div>
+  </div>
+
+  <!-- SIDE PANEL -->
+  <div id="side-panel">
+
+    <!-- Fleet status -->
+    <div class="panel-box">
+      <div class="panel-box-title" id="panel-player-title">▸ TU FLOTA</div>
+      <div id="player-fleet-status"></div>
+    </div>
+    <div class="panel-box">
+      <div class="panel-box-title" id="panel-enemy-title">▸ FLOTA ENEMIGA</div>
+      <div id="enemy-fleet-status"></div>
+    </div>
+
+    <!-- Stats + Log -->
+    <div class="panel-box" style="flex:2;min-width:220px">
+      <div class="panel-box-title">▸ ESTADÍSTICAS</div>
+      <div class="stats-grid" style="margin-bottom:8px">
+        <div class="stat-box"><div class="stat-label">IMPACTOS</div><div class="stat-value hits" id="s-hits">0</div></div>
+        <div class="stat-box"><div class="stat-label">FALLOS</div><div class="stat-value miss" id="s-miss">0</div></div>
+        <div class="stat-box"><div class="stat-label">HUNDIDOS</div><div class="stat-value sunk" id="s-sunk">0</div></div>
+        <div class="stat-box"><div class="stat-label">TURNOS</div><div class="stat-value turns" id="s-turns">0</div></div>
+      </div>
+      <div class="controls">
+        <button class="px-btn yellow" id="btn-fire" onclick="fireSelected()" disabled>⚡ DISPARAR</button>
+        <button class="px-btn" onclick="resetGame()">↺ REINICIAR</button>
+        <button class="px-btn green" onclick="goToMenu()">◀ MENÚ</button>
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div id="log-box" style="flex:2;min-width:220px">
+      <div class="panel-box-title" style="font-size:7px;color:var(--blue);margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px">▸ REGISTRO DE BATALLA</div>
+      <ul id="log-list"></ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameover-screen">
+  <div class="gameover-box">
+    <div class="gameover-title" id="go-title">VICTORIA</div>
+    <div class="gameover-subtitle" id="go-subtitle">¡HAS DESTRUIDO LA FLOTA ENEMIGA!</div>
+    <div class="gameover-stats" id="go-stats"></div>
+    <button class="px-btn green" style="width:100%" onclick="resetGame()">▶ JUGAR DE NUEVO</button>
+  </div>
+</div>
+
+<!-- CONTROLS MODAL -->
+<div id="controls-modal" class="modal-overlay">
+  <div class="modal-box border-yellow">
+    <div class="modal-title yellow">[ CONTROLES ]</div>
+    <div class="ctrl-grid">
+      <div>
+        <div class="ctrl-section-title">COLOCACIÓN DE BARCOS</div>
+        <div class="ctrl-row"><span class="ctrl-key">CLICK</span><span class="ctrl-desc">Colocar barco en casilla</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">HOVER</span><span class="ctrl-desc">Previsualizar posición</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">FLECHAS</span><span class="ctrl-desc">Rotar barco (H / V)</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">AUTO</span><span class="ctrl-desc">Colocación automática</span></div>
+      </div>
+      <div>
+        <div class="ctrl-section-title">DURANTE EL COMBATE</div>
+        <div class="ctrl-row"><span class="ctrl-key">CLICK</span><span class="ctrl-desc">Seleccionar casilla objetivo</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">2x CLICK</span><span class="ctrl-desc">Doble click para disparar</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">FIRE</span><span class="ctrl-desc">Disparar en casilla seleccionada</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">✕</span><span class="ctrl-desc">Impacto en barco enemigo</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">○</span><span class="ctrl-desc">Disparo al agua — fallo</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">☠</span><span class="ctrl-desc">Barco hundido completamente</span></div>
+      </div>
+      <div>
+        <div class="ctrl-section-title">REGLAS</div>
+        <div class="ctrl-row"><span class="ctrl-key">→</span><span class="ctrl-desc">Tablero 10×10, turnos alternados</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">→</span><span class="ctrl-desc">Hundir toda la flota enemiga para ganar</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">→</span><span class="ctrl-desc">La CPU persigue tus barcos al impactar</span></div>
+      </div>
+      <div>
+        <div class="ctrl-section-title">FLOTA (5 BARCOS)</div>
+        <div class="ctrl-row"><span class="ctrl-key">5</span><span class="ctrl-desc">Portaviones</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">4</span><span class="ctrl-desc">Acorazado</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">3</span><span class="ctrl-desc">Crucero · Submarino</span></div>
+        <div class="ctrl-row"><span class="ctrl-key">2</span><span class="ctrl-desc">Destructor</span></div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <button class="px-btn yellow" onclick="closeControls()">◀ VOLVER AL MENÚ</button>
+    </div>
+  </div>
+</div>
+
+<!-- TURN ANNOUNCEMENT (1v1 LOCAL) -->
+<div id="turn-announcement" class="modal-overlay" style="display:none">
+  <div style="background:var(--bg2);border:3px solid var(--yellow);padding:40px;max-width:500px;text-align:center;animation:popIn .3s ease-out">
+    <div style="font-size:16px;color:var(--yellow);text-shadow:3px 3px 0 #3B3000;margin-bottom:20px">TURNO</div>
+    <div style="font-size:28px;color:var(--green);margin-bottom:20px;text-shadow:2px 2px 0 #0F3B1A" id="turn-player-display">JUGADOR 1</div>
+    <div style="font-size:10px;color:var(--gray);margin-bottom:20px;line-height:2">¡Mantén el secreto!<br>Presiona ENTER para continuar</div>
+  </div>
+</div>
+
+<script src="battle.js"></script>
+</body>
+</html>
