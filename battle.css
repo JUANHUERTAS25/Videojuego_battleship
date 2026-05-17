@@ -18,6 +18,7 @@
   --gray-dim:  #1A2030;
   --orange:    #FF8C42;
   --pink:      #FF6BCD;
+  --purple:    #9D4EDD;
   --cell:      26px;
 }
 
@@ -146,6 +147,8 @@ body {
 .menu-btn.btn-blue:hover   { background: rgba(74,158,255,.14); }
 .menu-btn.btn-yellow { color: var(--yellow); }
 .menu-btn.btn-yellow:hover { background: rgba(255,224,51,.14); }
+.menu-btn.btn-purple { color: var(--purple); }
+.menu-btn.btn-purple:hover { background: rgba(157,78,221,.14); }
 
 .menu-footer {
   position: relative; z-index: 10;
@@ -430,6 +433,12 @@ header {
 .px-btn.red:hover   { background: var(--red); color: var(--bg); }
 .px-btn.yellow { border-color: var(--yellow); color: var(--yellow); }
 .px-btn.yellow:hover{ background: var(--yellow); color: var(--bg); }
+.px-btn.purple { border-color: var(--purple); color: var(--purple); }
+.px-btn.purple:hover { background: var(--purple); color: var(--bg); }
+.px-btn.orange { border-color: var(--orange); color: var(--orange); }
+.px-btn.orange:hover { background: var(--orange); color: var(--bg); }
+.px-btn.blue { border-color: var(--blue); color: var(--blue); }
+.px-btn.blue:hover { background: var(--blue); color: var(--bg); }
 .px-btn:disabled { border-color: var(--gray); color: var(--gray); cursor: not-allowed; }
 .px-btn:disabled:hover { background: transparent; color: var(--gray); }
 
@@ -601,6 +610,25 @@ header {
   padding-bottom: 4px; margin-bottom: 8px;
 }
 .ctrl-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+
+/* Radar Simulation */
+.radar-sweep {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 20px), 320px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 70%, rgba(20, 210, 50, 0.25) 100%);
+  animation: radarSpin 4s linear infinite;
+  z-index: 10;
+}
+@keyframes radarSpin {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
 .ctrl-key {
   background: var(--bg3); border: 1px solid var(--border);
   color: var(--yellow); font-size: 6px; padding: 3px 6px;
@@ -630,3 +658,11 @@ header {
     opacity: 1;
   }
 }
+
+/* Cosmetic Themes */
+body.theme-hit-magenta .cell.hit { background: rgba(255, 0, 255, 0.2); border-color: #FF00FF; animation: hitFlashMagenta .3s; }
+body.theme-hit-magenta .cell.hit .icon::after { color: #FF00FF; }
+@keyframes hitFlashMagenta { 0% { background: #FF00FF; } 100% { background: rgba(255, 0, 255, 0.2); } }
+
+body.theme-miss-cyan .cell.miss { background: rgba(0, 255, 255, 0.2); border-color: #00FFFF; }
+body.theme-miss-cyan .cell.miss .icon::after { color: #00FFFF; }
